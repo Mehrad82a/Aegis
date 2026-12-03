@@ -1,0 +1,23 @@
+# Enforce LF line endings across the repository to prevent Windows CRLF bugs in Docker & Linux containers
+* text=auto eol=lf
+
+# Explicitly enforce LF for scripts, SQL, Docker, and configuration files
+*.py text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.conf text eol=lf
+*.md text eol=lf
+*.ini text eol=lf
+*.txt text eol=lf
+Dockerfile text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
