@@ -1,0 +1,100 @@
+{
+  "rabbit_version": "3.13.0",
+  "users": [
+    {
+      "name": "aegis_mq",
+      "password_hash": "5d2rX7i8o+4tB3b7W6n4q0f8h1R9m9T5k7Z2w8X1y4A3c6E=",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [
+        "administrator"
+      ],
+      "limits": {}
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "aegis_vhost"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "aegis_mq",
+      "vhost": "aegis_vhost",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "parameters": [],
+  "policies": [
+    {
+      "vhost": "aegis_vhost",
+      "name": "aegis-dlq-policy",
+      "pattern": "^aegis\\.search\\.indexer\\.queue$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "aegis.dlx",
+        "dead-letter-routing-key": "aegis.search.indexer.dlq"
+      },
+      "priority": 10
+    }
+  ],
+  "queues": [
+    {
+      "name": "aegis.search.indexer.queue",
+      "vhost": "aegis_vhost",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "aegis.dlx",
+        "x-dead-letter-routing-key": "aegis.search.indexer.dlq"
+      }
+    },
+    {
+      "name": "aegis.search.indexer.dlq",
+      "vhost": "aegis_vhost",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "aegis.events",
+      "vhost": "aegis_vhost",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "aegis.dlx",
+      "vhost": "aegis_vhost",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "aegis.events",
+      "vhost": "aegis_vhost",
+      "destination": "aegis.search.indexer.queue",
+      "destination_type": "queue",
+      "routing_key": "transfer.*",
+      "arguments": {}
+    },
+    {
+      "source": "aegis.dlx",
+      "vhost": "aegis_vhost",
+      "destination": "aegis.search.indexer.dlq",
+      "destination_type": "queue",
+      "routing_key": "aegis.search.indexer.dlq",
+      "arguments": {}
+    }
+  ]
+}
+
