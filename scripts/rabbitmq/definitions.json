@@ -1,0 +1,20 @@
+{
+  "vhosts": [
+    {
+      "name": "aegis_vhost"
+    }
+  ],
+  "policies": [
+    {
+      "vhost": "aegis_vhost",
+      "name": "aegis-dead-letter-policy",
+      "pattern": "^aegis\\.search\\.indexer\\.queue$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "aegis.dlx",
+        "dead-letter-routing-key": "aegis.search.indexer.dlq"
+      },
+      "priority": 10
+    }
+  ]
+}

@@ -47,4 +47,5 @@ es_data/
 # OS & Snapshot helper files
 .DS_Store
 Thumbs.db
+make-snapshot.md
 project_snapshot.txt
