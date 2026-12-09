@@ -1,9 +1,11 @@
 services:
+
   postgres:
     #image: postgres:16-alpine
     image: docker.arvancloud.ir/library/postgres:16-alpine
     container_name: ${POSTGRES_CONTAINER_NAME:-aegis-postgres}
     restart: unless-stopped
+
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-aegis_db}
       POSTGRES_USER: ${POSTGRES_USER:-aegis_user}
@@ -11,7 +13,6 @@ services:
 
     ports:
       - '${POSTGRES_PORT:-5432}:5432'
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/postgres/init-db.sql:/docker-entrypoint-initdb.d/01-init-db.sql:ro
@@ -25,15 +26,16 @@ services:
       - aegis-network
 
 
+
   redis:
     #image: redis:7-alpine
     image: docker.arvancloud.ir/library/redis:7-alpine
     container_name: ${REDIS_CONTAINER_NAME:-aegis-redis}
     restart: unless-stopped
     command: redis-server --appendonly yes
+
     ports:
       - '${REDIS_PORT:-6379}:6379'
-
     volumes:
       - redis_data:/data
 
@@ -42,15 +44,19 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
     networks:
       - aegis-network
+
 
 
   rabbitmq:
     #image: rabbitmq:3.13-management-alpine
     image: docker.arvancloud.ir/library/rabbitmq:3.13-management-alpine
     container_name: ${RABBITMQ_CONTAINER_NAME:-aegis-rabbitmq}
+    hostname: rabbitmq
     restart: unless-stopped
+
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-aegis_mq}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-aegis_mq_secret}
@@ -59,18 +65,49 @@ services:
     ports:
       - '${RABBITMQ_PORT:-5672}:5672'
       - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
-
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./scripts/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
 
     healthcheck:
-      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      test:
+        - CMD-SHELL
+        - >-
+          rabbitmq-diagnostics -q check_running &&
+          rabbitmq-diagnostics -q check_port_connectivity
+
       interval: 10s
-      timeout: 5s
+      timeout: 10s
       retries: 10
+      start_period: 20s
+
     networks:
       - aegis-network
+
+
+
+  rabbitmq_setup:
+    #image: rabbitmq:3.13-management-alpine
+    image: docker.arvancloud.ir/library/rabbitmq:3.13-management-alpine
+    container_name: ${RABBITMQ_SETUP_CONTAINER_NAME:-aegis-rabbitmq-setup}
+
+    user: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+    entrypoint:
+      - rabbitmqctl
+
+    command: --node rabbit@rabbitmq import_definitions /etc/rabbitmq/definitions.json
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq:ro
+      - ./scripts/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    restart: 'no'
+    networks:
+      - aegis-network
+
 
 
   elasticsearch:
@@ -78,6 +115,7 @@ services:
     image: docker.arvancloud.ir/elasticsearch:8.15.0
     container_name: ${ELASTICSEARCH_CONTAINER_NAME:-aegis-elasticsearch}
     restart: unless-stopped
+
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
@@ -86,7 +124,6 @@ services:
 
     ports:
       - '9200:9200'
-
     volumes:
       - es_data:/usr/share/elasticsearch/data
 
@@ -95,6 +132,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 15
+
     networks:
       - aegis-network
 
