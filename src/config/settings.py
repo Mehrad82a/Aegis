@@ -4,21 +4,23 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BASE_DIR.parent
 
+
 load_dotenv(REPO_ROOT / '.env')
 
-SECRET_KEY = os.getenv(
+SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
-    'aegis-local-dev-super-secret-key-change-in-production-987654321',
 )
 
-DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,aegis-api').split(',')
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',')
     if host.strip()
 ]
 
@@ -77,14 +79,27 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('POSTGRES_DB', 'aegis_db'),
-        'USER': os.getenv('POSTGRES_USER', 'aegis_user'),
-        'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'aegis_secret_password'),
-        'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
-        'PORT': os.getenv('POSTGRES_PORT', '5432'),
+        'NAME': os.environ.get('POSTGRES_DB', 'aegis_db'),
+        'USER': os.environ.get('POSTGRES_USER', 'aegis_admin'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'aegis_pass'),
+        'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
         'CONN_MAX_AGE': 60,
+    }
+}
+
+# Redis Cache & Distributed Lock Configuration
+REDIS_HOST = os.environ.get('REDIS_HOST', 'localhost')
+REDIS_PORT = os.environ.get('REDIS_PORT', '6379')
+REDIS_DB = os.environ.get('REDIS_DB', '0')
+REDIS_URL = os.environ.get('REDIS_URL', f'redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}')
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': REDIS_URL,
         'OPTIONS': {
-            'connect_timeout': 5,
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
         },
     }
 }
@@ -105,7 +120,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
@@ -144,30 +158,24 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
-# --- Redis Settings ---
-REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
-REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
-REDIS_DB = int(os.getenv('REDIS_DB', '0'))
-REDIS_URL = os.getenv('REDIS_URL', f'redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}')
-
 # --- Elasticsearch Settings ---
-ELASTICSEARCH_HOST = os.getenv('ELASTICSEARCH_HOST', 'http://localhost:9200')
-ELASTICSEARCH_TRANSACTIONS_INDEX = os.getenv(
+ELASTICSEARCH_HOST = os.environ.get('ELASTICSEARCH_HOST', 'http://localhost:9200')
+ELASTICSEARCH_TRANSACTIONS_INDEX = os.environ.get(
     'ELASTICSEARCH_TRANSACTIONS_INDEX',
     'aegis_transactions_v1',
 )
 
 # --- Fraud Engine Thresholds ---
 FRAUD_MAX_SINGLE_TRANSFER_AMOUNT = Decimal(
-    os.getenv('FRAUD_MAX_SINGLE_TRANSFER_AMOUNT', '50000.0000')
+    os.environ.get('FRAUD_MAX_SINGLE_TRANSFER_AMOUNT', '50000.0000')
 )
-FRAUD_VELOCITY_WINDOW_SECONDS = int(os.getenv('FRAUD_VELOCITY_WINDOW_SECONDS', '60'))
+FRAUD_VELOCITY_WINDOW_SECONDS = int(os.environ.get('FRAUD_VELOCITY_WINDOW_SECONDS', '60'))
 FRAUD_VELOCITY_MAX_TRANSFERS_PER_WINDOW = int(
-    os.getenv('FRAUD_VELOCITY_MAX_TRANSFERS_PER_WINDOW', '5')
+    os.environ.get('FRAUD_VELOCITY_MAX_TRANSFERS_PER_WINDOW', '5')
 )
 
 # --- Outbox Relay Settings ---
-OUTBOX_BATCH_SIZE = int(os.getenv('OUTBOX_BATCH_SIZE', '50'))
-OUTBOX_POLL_INTERVAL_SECONDS = float(os.getenv('OUTBOX_POLL_INTERVAL_SECONDS', '1.0'))
+OUTBOX_BATCH_SIZE = int(os.environ.get('OUTBOX_BATCH_SIZE', '50'))
+OUTBOX_POLL_INTERVAL_SECONDS = float(os.environ.get('OUTBOX_POLL_INTERVAL_SECONDS', '1.0'))
 
 
