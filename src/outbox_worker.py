@@ -6,6 +6,7 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
+
 from shared_kernel.messaging.core.logger import get_logger
 from shared_kernel.outbox.relay import OutboxRelay
 
@@ -30,9 +31,11 @@ def main() -> int:
 
     try:
         relay.run_forever()
+
     except KeyboardInterrupt:
         logger.info('[outbox_worker] Interrupted.')
         relay.stop()
+
     except Exception:
         logger.exception('[outbox_worker] Unexpected worker failure.')
         return 1
