@@ -15,11 +15,6 @@ class OutboxEventStatus:
 
 
 class OutboxEvent(models.Model):
-    """
-    Transactional Outbox table ensuring atomic persistence of domain events
-    alongside business state mutations inside PostgreSQL.
-    """
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     event_id = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
     aggregate_type = models.CharField(max_length=64, db_index=True)

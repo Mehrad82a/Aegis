@@ -36,10 +36,6 @@ class UserRole:
 
 
 class Organization(models.Model):
-    """
-    Multi-tenant workspace isolating FinTech accounts, transfers, and audit logs.
-    """
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=150)
     slug = models.SlugField(max_length=64, unique=True, db_index=True)
@@ -114,10 +110,6 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """
-    Custom UUID-backed User model scoped to a multi-tenant Organization.
-    """
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(
         Organization,
@@ -155,10 +147,6 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class AuditLog(models.Model):
-    """
-    Immutable compliance & security audit log for multi-tenant identity events.
-    """
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization_id = models.UUIDField(db_index=True)
     actor_user_id = models.UUIDField(null=True, blank=True, db_index=True)
