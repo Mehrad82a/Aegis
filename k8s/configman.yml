@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aegis-config
+  namespace: aegis
+data:
+  DJANGO_DEBUG: 'False'
+  DJANGO_ALLOWED_HOSTS: '*'
+  POSTGRES_DB: 'aegis_db'
+  POSTGRES_USER: 'aegis_user'
+  POSTGRES_HOST: 'postgres-service'
+  POSTGRES_PORT: '5432'
+  REDIS_HOST: 'redis-service'
+  REDIS_PORT: '6379'
+  REDIS_DB: '0'
+  REDIS_URL: 'redis://redis-service:6379/0'
+  RABBITMQ_HOST: 'rabbitmq-service'
+  RABBITMQ_PORT: '5672'
+  RABBITMQ_USER: 'aegis_mq'
+  RABBITMQ_VHOST: 'aegis_vhost'
+  RABBITMQ_EXCHANGE: 'aegis.events'
+  RABBITMQ_DLX: 'aegis.dlx'
+  RABBITMQ_QUEUE: 'aegis.search.indexer.queue'
+  RABBITMQ_DLQ: 'aegis.search.indexer.dlq'
+  ELASTICSEARCH_HOST: 'http://elasticsearch-service:9200'
+  ELASTICSEARCH_TRANSACTIONS_INDEX: 'aegis_transactions_v1'
+  FRAUD_MAX_SINGLE_TRANSFER_AMOUNT: '50000.0000'
+  FRAUD_VELOCITY_WINDOW_SECONDS: '60'
+  FRAUD_VELOCITY_MAX_TRANSFERS_PER_WINDOW: '5'
+  OUTBOX_BATCH_SIZE: '50'
+  OUTBOX_POLL_INTERVAL_SECONDS: '1.0'
+
