@@ -28,10 +28,11 @@ jobs:
       - name: Run AST boundary & unit tests
         working-directory: src
         env:
+          DJANGO_SETTINGS_MODULE: config.settings
           DJANGO_SECRET_KEY: 'ci-test-secret-key-not-for-production'
           DJANGO_DEBUG: 'True'
         run: |
-          pytest ../tests/architecture ../tests/unit -v
+          pytest -c pytest.ini ../tests/architecture ../tests/unit -v
 
   integration-and-concurrency-tests:
     name: Integration & Multi-Threaded Concurrency Tests
@@ -79,6 +80,7 @@ jobs:
       - name: Run migrations, integration, and concurrency tests
         working-directory: src
         env:
+          DJANGO_SETTINGS_MODULE: config.settings
           DJANGO_SECRET_KEY: 'ci-test-secret-key-not-for-production'
           DJANGO_DEBUG: 'True'
           POSTGRES_DB: aegis_db
@@ -92,7 +94,7 @@ jobs:
         run: |
           python manage.py makemigrations outbox identity ledger transfers --noinput
           python manage.py migrate --noinput
-          pytest ../tests/integration ../tests/concurrency -v
+          pytest -c pytest.ini ../tests/integration ../tests/concurrency -v
 
   docker-build-verify:
     name: Verify Production Docker Image Build
@@ -105,6 +107,5 @@ jobs:
       - name: Build AEGIS Docker image
         run: |
           docker build -t aegis-core:ci-check ./src
-          
           
           
