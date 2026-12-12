@@ -13,6 +13,7 @@ services:
 
     ports:
       - '${POSTGRES_PORT:-5432}:5432'
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/postgres/init-db.sql:/docker-entrypoint-initdb.d/01-init-db.sql:ro
@@ -44,10 +45,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
     networks:
       - aegis-network
-
 
 
   rabbitmq:
@@ -65,6 +64,7 @@ services:
     ports:
       - '${RABBITMQ_PORT:-5672}:5672'
       - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
+
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./scripts/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
@@ -75,7 +75,6 @@ services:
         - >-
           rabbitmq-diagnostics -q check_running &&
           rabbitmq-diagnostics -q check_port_connectivity
-
       interval: 10s
       timeout: 10s
       retries: 10
@@ -85,13 +84,12 @@ services:
       - aegis-network
 
 
-
   rabbitmq_setup:
     #image: rabbitmq:3.13-management-alpine
     image: docker.arvancloud.ir/library/rabbitmq:3.13-management-alpine
     container_name: ${RABBITMQ_SETUP_CONTAINER_NAME:-aegis-rabbitmq-setup}
-
     user: rabbitmq
+
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -100,14 +98,13 @@ services:
       - rabbitmqctl
 
     command: --node rabbit@rabbitmq import_definitions /etc/rabbitmq/definitions.json
-
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq:ro
       - ./scripts/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+
     restart: 'no'
     networks:
       - aegis-network
-
 
 
   elasticsearch:
@@ -137,11 +134,170 @@ services:
       - aegis-network
 
 
+  api:
+    build:
+      context: ./src
+    container_name: ${API_CONTAINER_NAME:-aegis-api}
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_HOST: rabbitmq
+      ELASTICSEARCH_HOST: http://elasticsearch:9200
+
+    command: >
+      sh -c "python manage.py makemigrations outbox identity ledger transfers --noinput &&
+             python manage.py migrate --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4 --threads 2"
+    ports:
+      - '8000:8000'
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    healthcheck:
+      test: ['CMD-SHELL', 'python -c "import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health/\")"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+    networks:
+      - aegis-network
+
+
+
+  outbox_worker:
+    build:
+      context: ./src
+    container_name: ${OUTBOX_WORKER_CONTAINER_NAME:-aegis-outbox-worker}
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_HOST: rabbitmq
+      ELASTICSEARCH_HOST: http://elasticsearch:9200
+
+    command: python outbox_worker.py
+
+    depends_on:
+      api:
+        condition: service_healthy
+      rabbitmq_setup:
+        condition: service_completed_successfully
+
+    networks:
+      - aegis-network
+
+
+  indexer_worker:
+    build:
+      context: ./src
+    container_name: ${INDEXER_WORKER_CONTAINER_NAME:-aegis-indexer-worker}
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_HOST: rabbitmq
+      ELASTICSEARCH_HOST: http://elasticsearch:9200
+
+    command: python indexer_worker.py
+
+    depends_on:
+      api:
+        condition: service_healthy
+      rabbitmq_setup:
+        condition: service_completed_successfully
+      elasticsearch:
+        condition: service_healthy
+
+    networks:
+      - aegis-network
+
+
+  nginx:
+    #image: nginx:1.27-alpine
+    image: docker.arvancloud.ir/library/nginx:1.27-alpine
+    container_name: ${NGINX_CONTAINER_NAME:-aegis-nginx}
+    restart: unless-stopped
+    ports:
+      - '80:80'
+    volumes:
+      - ./scripts/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - aegis-network
+
+
+  prometheus:
+    #image: prom/prometheus:v2.54.1
+    image: docker.arvancloud.ir/prom/prometheus:v2.54.1
+    container_name: ${PROMETHEUS_CONTAINER_NAME:-aegis-prometheus}
+    restart: unless-stopped
+    ports:
+      - '9090:9090'
+
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    networks:
+      - aegis-network
+
+
+  grafana:
+    #image: grafana/grafana:11.2.2
+    image: docker.arvancloud.ir/grafana/grafana:11.2.2
+    container_name: ${GRAFANA_CONTAINER_NAME:-aegis-grafana}
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=aegis_grafana_admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+
+    volumes:
+      - ./monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./monitoring/grafana/dashboards/dashboard.yml:/etc/grafana/provisioning/dashboards/dashboard.yml:ro
+      - ./monitoring/grafana/dashboards/dashboard.json:/var/lib/grafana/dashboards/dashboard.json:ro
+      - grafana_data:/var/lib/grafana
+
+    depends_on:
+      - prometheus
+    networks:
+      - aegis-network
+
+
 volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
   es_data:
+  prometheus_data:
+  grafana_data:
 
 
 networks:
