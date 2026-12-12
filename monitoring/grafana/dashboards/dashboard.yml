@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: 'AEGIS Dashboards'
+    orgId: 1
+    folder: 'AEGIS FinTech'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
