@@ -8,6 +8,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from modules.identity.models import UserRole
+from modules.identity.selectors.selector import (
+    get_organization_audit_logs,
+    get_organization_users,
+    get_user_by_id,
+)
 from modules.identity.serializers import (
     AddMemberInputSerializer,
     AuditLogOutputSerializer,
@@ -16,12 +21,8 @@ from modules.identity.serializers import (
     RegisterTenantInputSerializer,
     UserOutputSerializer,
 )
-from modules.identity.service.selectors import (
-    get_organization_audit_logs,
-    get_organization_users,
-    get_user_by_id,
-)
-from modules.identity.service.services import IdentityService
+from modules.identity.services.service import IdentityService
+
 
 
 def _get_client_ip(request: Request) -> Optional[str]:

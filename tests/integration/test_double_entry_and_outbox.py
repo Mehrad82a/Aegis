@@ -2,18 +2,18 @@ from decimal import Decimal
 import uuid
 import pytest
 
-from modules.identity.service.services import IdentityService
-from modules.ledger.service.exceptions import (
-    InsufficientFundsError,
-    UnbalancedJournalEntryError,
-)
-from modules.ledger.service.selectors import (
+from modules.identity.services.service import IdentityService
+from modules.ledger.selectors.selector import (
     get_organization_trial_balance,
     get_wallet_by_id,
 )
-from modules.ledger.service.services import LedgerService, PostingLeg
+from modules.ledger.services.exceptions import (
+    InsufficientFundsError,
+    UnbalancedJournalEntryError,
+)
+from modules.ledger.services.service import LedgerService, PostingLeg
 from modules.transfers.models import TransferRequest
-from modules.transfers.service.services import TransferService
+from modules.transfers.services.service import TransferService
 from shared_kernel.money import Money
 from shared_kernel.outbox.models import OutboxEvent, OutboxEventStatus
 from shared_kernel.outbox.relay import OutboxRelay

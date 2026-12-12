@@ -16,13 +16,13 @@ from modules.ledger.models import (
     PostingDirection,
     WalletAccount,
 )
-from modules.ledger.service.exceptions import (
+from modules.ledger.selectors.selector import wallet_balance_cache_key
+from modules.ledger.services.exceptions import (
     InactiveWalletError,
     InsufficientFundsError,
     UnbalancedJournalEntryError,
     WalletCurrencyMismatchError,
 )
-from modules.ledger.service.selectors import wallet_balance_cache_key
 from shared_kernel.money import Money, MoneyError
 
 

@@ -1,16 +1,18 @@
 from collections.abc import Callable
 from datetime import datetime, timezone
-from typing import Any, Dict
+from typing import TYPE_CHECKING, Any, Dict
 import uuid
 import pytest
-from rest_framework.test import APIClient
 
+if TYPE_CHECKING:
+    from rest_framework.test import APIClient
 
 
 @pytest.fixture
-def api_client() -> APIClient:
-    return APIClient()
+def api_client() -> 'APIClient':
+    from rest_framework.test import APIClient
 
+    return APIClient()
 
 
 @pytest.fixture

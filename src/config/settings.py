@@ -14,6 +14,7 @@ load_dotenv(REPO_ROOT / '.env')
 
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
+    'aegis_7609f847f6ca344f01c0fca185cdb36975b06367a2d6b46730e3e136113f715eDJANGO_DEBUG',
 )
 
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
