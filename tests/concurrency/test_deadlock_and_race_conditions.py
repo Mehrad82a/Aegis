@@ -5,14 +5,14 @@ import uuid
 import pytest
 from django.db import connections
 
-from modules.identity.service.services import IdentityService
-from modules.ledger.service.selectors import (
+from modules.identity.services.service import IdentityService
+from modules.ledger.selectors.selector import (
     get_organization_trial_balance,
     get_wallet_by_id,
 )
-from modules.ledger.service.services import LedgerService
+from modules.ledger.services.service import LedgerService
 from modules.transfers.models import TransferRequest
-from modules.transfers.service.services import TransferService
+from modules.transfers.services.service import TransferService
 from shared_kernel.locks import DistributedLockConflictError
 from tests.fakes.infrastructure import FakeFraudEvaluator
 

@@ -14,7 +14,7 @@ from modules.identity.models import (
     User,
     UserRole,
 )
-from modules.identity.service.selectors import get_user_by_email
+from modules.identity.selectors.selector import get_user_by_email
 
 
 class IdentityService:

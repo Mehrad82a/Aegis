@@ -12,8 +12,8 @@ from modules.fraud_engine.contracts import (
     TransferFraudContext,
 )
 from modules.fraud_engine.evaluator import FraudRiskEvaluator
-from modules.ledger.service.selectors import get_wallet_by_id
-from modules.ledger.service.services import LedgerService, PostingLeg
+from modules.ledger.selectors.selector import get_wallet_by_id
+from modules.ledger.services.service import LedgerService, PostingLeg
 from modules.transfers.models import TransferRequest
 from modules.transfers.state_machine import (
     InvalidTransferStateTransitionError,

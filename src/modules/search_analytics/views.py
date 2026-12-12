@@ -5,11 +5,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from modules.search_analytics.selectors.selector import TransactionSearchSelector
 from modules.search_analytics.serializers import (
     FinancialSummaryQuerySerializer,
     TransactionSearchQuerySerializer,
 )
-from modules.search_analytics.service.selectors import TransactionSearchSelector
 
 
 

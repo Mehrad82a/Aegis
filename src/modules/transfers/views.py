@@ -7,17 +7,16 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from modules.transfers.selectors.selector import (
+    get_organization_transfers,
+    get_transfer_by_id,
+)
 from modules.transfers.serializers import (
     TransferCreateInputSerializer,
     TransferOutputSerializer,
     TransferReverseInputSerializer,
 )
-from modules.transfers.service.selectors import (
-    get_organization_transfers,
-    get_transfer_by_id,
-)
-from modules.transfers.service.services import TransferService
-
+from modules.transfers.services.service import TransferService
 
 
 class TransferListCreateAPIView(generics.ListCreateAPIView):
